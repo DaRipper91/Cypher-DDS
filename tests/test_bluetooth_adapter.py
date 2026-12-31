@@ -17,6 +17,15 @@ from cypher_dds.core.bluetooth_adapter import (
 )
 
 
+@pytest.fixture(autouse=True)
+def _pretend_bluetooth_supported():
+    """The socket is mocked, so run these even where Python was built
+    without AF_BLUETOOTH (for example GitHub's hosted Python builds).
+    The unsupported-platform test patches this back to False itself."""
+    with patch("cypher_dds.core.bluetooth_adapter.BLUETOOTH_SUPPORTED", True):
+        yield
+
+
 def test_connects_to_given_address_and_channel():
     with patch("cypher_dds.core.bluetooth_adapter.socket.socket") as mock_socket_cls:
         mock_socket = MagicMock()
