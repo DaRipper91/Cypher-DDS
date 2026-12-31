@@ -16,6 +16,8 @@ on:
     branches: [main]
     tags: ["v*"]
     paths-ignore: ["**.md"]
+  pull_request:
+    paths-ignore: ["**.md"]
   workflow_dispatch: {}
 
 jobs:
@@ -43,6 +45,10 @@ jobs:
         run: |
           mkdir -p AppDir-TUI/usr/bin
           cp dist/cypher-dds AppDir-TUI/usr/bin/cypher-dds
+          # appimagetool requires an executable AppRun at the AppDir root;
+          # newer continuous builds fail without one. Point it at the binary.
+          chmod a+rx AppDir-TUI/usr/bin/cypher-dds
+          ln -s usr/bin/cypher-dds AppDir-TUI/AppRun
           cat > AppDir-TUI/cypher-dds.desktop <<'EOF'
           [Desktop Entry]
           Type=Application
@@ -62,6 +68,8 @@ jobs:
         run: |
           mkdir -p AppDir-GUI/usr/bin
           cp dist/cypher-dds-gui AppDir-GUI/usr/bin/cypher-dds-gui
+          chmod a+rx AppDir-GUI/usr/bin/cypher-dds-gui
+          ln -s usr/bin/cypher-dds-gui AppDir-GUI/AppRun
           cat > AppDir-GUI/cypher-dds-gui.desktop <<'EOF'
           [Desktop Entry]
           Type=Application
